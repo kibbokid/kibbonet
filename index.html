@@ -1,0 +1,124 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>kibbokid</title>
+  <meta name="description" content="kibbokid — erudite, satirical, politically tinged alternative music from London. Listen, buy and watch.">
+  <meta name="theme-color" content="#0a0b09">
+  <meta property="og:title" content="kibbokid">
+  <meta property="og:description" content="kibbokid — erudite, satirical, politically tinged alternative music from London. Listen, buy and watch.">
+  <meta property="og:image" content="assets/img/og.jpg">
+  <meta property="og:type" content="website">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" href="assets/img/favicon.png" type="image/png">
+  <link rel="apple-touch-icon" href="assets/img/apple-touch-icon.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=Jost:wght@300;400;500&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="assets/css/style.css">
+</head>
+<body>
+  <header class="site-header">
+    <a class="brand" href="index.html" aria-label="kibbokid home"><img src="assets/img/logo-white.png" alt=""><span>kibbokid</span></a>
+    <nav class="nav" aria-label="Main">
+      <a href="index.html" aria-current="page">Home</a>
+      <a href="music.html">Music</a>
+      <a href="videos.html">Videos</a>
+    </nav>
+  </header>
+  <main>
+    <section class="hero">
+      <div class="hero__bg tinted">
+        <img src="assets/img/band.webp" alt="A figure in a pig mask, flat cap and waxed jacket raises a fist in an English field" fetchpriority="high">
+      </div>
+      <div class="osd osd--l"><span class="rec">Play</span><br><span data-counter>00:00:00</span></div>
+      <div class="osd osd--r">CH 03<br>SP</div>
+
+      <div class="hero__inner">
+        <img class="hero__logo" src="assets/img/logo-white.png" alt="">
+        <h1 class="hero__title">kibbokid</h1>
+        <p class="hero__tag lede">Songs for the green and pleasant land, sung from somewhere it went wrong.</p>
+        <div class="btn-row">
+          <a class="btn btn--red" href="music.html">▶ Listen</a>
+          <a class="btn" href="videos.html">Watch</a>
+        </div>
+      </div>
+      <span class="scroll-cue" aria-hidden="true">Scroll ↓</span>
+    </section>
+
+    <section class="section" id="about">
+      <div class="wrap about">
+        <div class="about__body reveal">
+          <p class="eyebrow"><b>01</b> About</p>
+          <h2>public information</h2>
+          <!-- DRAFT BIO: rewrite this in your own words -->
+          <p class="lede">kibbokid is an alternative, satirical and politically tinged project from London.</p>
+          <p>Theatrical vocals, fat bass lines and synthesisers set to sardonic lyrics. Dance music with something to say, a singalong battle cry for a country that keeps marching after whoever is shouting loudest.</p>
+          <p>The debut single <em>Follow The Leader</em> was described by critics as "catchy, revolutionary, iconic, and timeless."</p>
+        </div>
+        <figure class="about__img tinted reveal">
+          <img src="assets/img/band.webp" alt="" loading="lazy">
+          <figcaption>Fig. 1 — The leader</figcaption>
+        </figure>
+      </div>
+    </section>
+
+    <section class="section quotes">
+      <div class="wrap">
+        <p class="eyebrow"><b>02</b> Transmissions received</p>
+        <ul class="quotes__list" id="quotes"></ul>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="wrap">
+        <p class="eyebrow"><b>03</b> Latest release</p>
+        <div id="latest-release"></div>
+        <p style="margin-top:3rem"><a class="btn" href="music.html">Full discography</a></p>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="wrap">
+        <p class="eyebrow"><b>04</b> Broadcasts</p>
+        <div id="latest-video"></div>
+      </div>
+    </section>
+
+    <section class="section contact">
+      <div class="wrap reveal">
+        <p class="eyebrow" style="justify-content:center"><b>05</b> Make contact</p>
+        <h2>this is not a drill</h2>
+        <div class="btn-row">
+          <a class="btn btn--red" data-link="bandcamp" target="_blank" rel="noopener">Bandcamp ↗</a>
+          <a class="btn" data-link="youtube" target="_blank" rel="noopener">YouTube ↗</a>
+          <a class="btn" data-link="email">Email</a>
+        </div>
+      </div>
+    </section>
+  </main>
+  <dialog class="player" id="player" aria-label="Player">
+    <div class="player__bar"><span class="player__label"></span><button class="player__close" type="button">Close ✕</button></div>
+    <div class="player__body"></div>
+  </dialog>
+
+  <footer class="site-footer">
+    <div class="bars" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+    <div class="wrap">
+      <a href="index.html"><img src="assets/img/logo-white.png" alt="kibbokid"></a>
+      <nav data-socials aria-label="Elsewhere">
+        <a data-link="bandcamp" target="_blank" rel="noopener">Bandcamp</a>
+        <a data-link="youtube" target="_blank" rel="noopener">YouTube</a>
+      </nav>
+      <small>© <span data-year></span> kibbokid · Normal service will resume</small>
+    </div>
+  </footer>
+
+  <script src="data/config.js"></script>
+  <script src="data/discography.js"></script>
+  <script src="data/videos.js"></script>
+  <script src="data/quotes.js"></script>
+  <script src="assets/js/main.js"></script>
+</body>
+</html>

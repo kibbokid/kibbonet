@@ -1,0 +1,142 @@
+#!/usr/bin/env node
+/* ==========================================================================
+   kibbokid — content sync
+   Pulls every release from Bandcamp and the latest videos from YouTube and
+   writes data/discography.js + data/videos.js. No dependencies (Node 18+).
+
+     node scripts/sync.mjs
+
+   Runs daily via .github/workflows/sync.yml, so new releases/videos appear
+   on the site without anyone touching the code.
+   ========================================================================== */
+import fs from "node:fs/promises";
+import path from "node:path";
+import vm from "node:vm";
+import { fileURLToPath } from "node:url";
+
+const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
+const DATA = (f) => path.join(ROOT, "data", f);
+const UA = "Mozilla/5.0 (compatible; kibbokid-site-sync/1.0)";
+const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+
+async function loadGlobal(file, name) {
+  const ctx = { window: {} };
+  try { vm.runInNewContext(await fs.readFile(DATA(file), "utf8"), ctx); } catch { /* missing file */ }
+  return ctx.window[name];
+}
+
+async function writeGlobal(file, name, header, value) {
+  const body = `/* ${header} */\nwindow.${name} = ${JSON.stringify(value, null, 2)};\n`;
+  const prev = await fs.readFile(DATA(file), "utf8").catch(() => "");
+  if (prev === body) return console.log(`  ${file}: unchanged`);
+  await fs.writeFile(DATA(file), body);
+  console.log(`  ${file}: updated`);
+}
+
+async function get(url) {
+  const res = await fetch(url, { headers: { "user-agent": UA, accept: "text/html,application/xml" }, redirect: "follow" });
+  if (!res.ok) throw new Error(`${res.status} ${res.statusText} — ${url}`);
+  return { text: await res.text(), url: res.url };
+}
+
+const decode = (s) => s
+  .replace(/&quot;/g, '"').replace(/&#39;|&#x27;/g, "'").replace(/&lt;/g, "<")
+  .replace(/&gt;/g, ">").replace(/&#(\d+);/g, (_, n) => String.fromCodePoint(+n)).replace(/&amp;/g, "&");
+
+/* ------------------------------ Bandcamp -------------------------------- */
+
+function isoDuration(d) { // "P00H03M22S" -> "3:22"
+  const m = /P(?:T)?(?:(\d+)H)?(?:(\d+)M)?(?:([\d.]+)S)?/.exec(d || "");
+  if (!m) return null;
+  const s = (+m[1] || 0) * 3600 + (+m[2] || 0) * 60 + Math.round(+m[3] || 0);
+  return s ? `${Math.floor(s / 60)}:${String(s % 60).padStart(2, "0")}` : null;
+}
+
+async function fetchRelease(url) {
+  const { text } = await get(url);
+  const ldRaw = text.match(/<script[^>]+type="application\/ld\+json"[^>]*>([\s\S]*?)<\/script>/);
+  const propsRaw = text.match(/<meta\s+name="bc-page-properties"\s+content="([^"]+)"/);
+  if (!ldRaw) throw new Error(`no release data on ${url}`);
+  const ld = JSON.parse(ldRaw[1]);
+  const props = propsRaw ? JSON.parse(decode(propsRaw[1])) : {};
+  const isTrack = props.item_type === "t" || ld["@type"] === "MusicRecording";
+  const image = Array.isArray(ld.image) ? ld.image[0] : ld.image;
+  const tracks = (ld.track?.itemListElement || []).map((t) => ({
+    title: t.item?.name, duration: isoDuration(t.item?.duration),
+  }));
+  if (isTrack && !tracks.length) tracks.push({ title: ld.name, duration: isoDuration(ld.duration) });
+  const date = ld.datePublished ? new Date(ld.datePublished) : null;
+  return {
+    type: isTrack ? "track" : "album",
+    id: props.item_id ?? null,
+    title: ld.name,
+    url,
+    artist: ld.byArtist?.name || null,
+    date: date && !isNaN(date) ? date.toISOString().slice(0, 10) : null,
+    cover: image ? image.replace(/_\d+\.(jpg|png)$/, "_10.$1") : null, // _10 = 1200px
+    tracks,
+  };
+}
+
+async function syncBandcamp(cfg) {
+  if (!cfg.bandcampUrl) return console.log("Bandcamp: no bandcampUrl set, skipping");
+  const origin = new URL(cfg.bandcampUrl).origin;
+  console.log(`Bandcamp: ${origin}/music`);
+  const page = await get(`${origin}/music`);
+  const urls = new Set();
+
+  if (!/\/music\/?$/.test(new URL(page.url).pathname)) {
+    urls.add(page.url.split("?")[0]); // single-release artists redirect straight to it
+  } else {
+    const grid = page.text.match(/<ol[^>]+id="music-grid"[\s\S]*?<\/ol>/)?.[0] || page.text;
+    for (const m of grid.matchAll(/href="([^"]*\/(?:album|track)\/[^"?#]+)/g)) urls.add(new URL(decode(m[1]), origin).href);
+    const extra = page.text.match(/data-client-items="([^"]+)"/); // overflow items on big grids
+    if (extra) for (const i of JSON.parse(decode(extra[1]))) if (i.page_url) urls.add(new URL(i.page_url, origin).href);
+  }
+  if (!urls.size) throw new Error("found no releases on the /music page");
+
+  const releases = [];
+  for (const url of urls) {
+    try { releases.push(await fetchRelease(url)); console.log(`  ✓ ${url}`); }
+    catch (e) { console.warn(`  ✗ ${e.message}`); }
+    await sleep(800); // be polite
+  }
+  if (!releases.length) throw new Error("could not read any release pages");
+  releases.sort((a, b) => (b.date || "").localeCompare(a.date || ""));
+  await writeGlobal("discography.js", "KIBBO_DISCOGRAPHY",
+    "AUTO-GENERATED by scripts/sync.mjs from Bandcamp. Manual edits will be overwritten.", releases);
+}
+
+/* ------------------------------- YouTube -------------------------------- */
+
+async function syncYouTube(cfg) {
+  if (!cfg.youtubeChannelId) return console.log("YouTube: no youtubeChannelId set, skipping");
+  console.log(`YouTube: channel ${cfg.youtubeChannelId}`);
+  const { text } = await get(`https://www.youtube.com/feeds/videos.xml?channel_id=${cfg.youtubeChannelId}`);
+  const tag = (s, t) => decode(s.match(new RegExp(`<${t}[^>]*>([\\s\\S]*?)</${t}>`))?.[1] || "").trim();
+  const fresh = [...text.matchAll(/<entry>([\s\S]*?)<\/entry>/g)].map(([, e]) => ({
+    id: tag(e, "yt:videoId"),
+    title: tag(e, "title"),
+    date: tag(e, "published").slice(0, 10),
+    description: tag(e, "media:description").split("\n")[0].slice(0, 200),
+  })).filter((v) => v.id && !/\/shorts\//.test(text.match(new RegExp(`href="[^"]*${v.id}`))?.[0] || ""));
+
+  // The feed only holds the latest 15 uploads, so merge with what we already have.
+  const byId = new Map(((await loadGlobal("videos.js", "KIBBO_VIDEOS")) || []).map((v) => [v.id, v]));
+  for (const v of fresh) byId.set(v.id, { ...byId.get(v.id), ...v });
+  const exclude = new Set(cfg.youtubeExclude || []);
+  const videos = [...byId.values()].filter((v) => !exclude.has(v.id))
+    .sort((a, b) => (b.date || "").localeCompare(a.date || ""));
+  await writeGlobal("videos.js", "KIBBO_VIDEOS",
+    "AUTO-GENERATED by scripts/sync.mjs from your YouTube channel feed. Videos added by hand are kept.", videos);
+}
+
+/* -------------------------------------------------------------------------- */
+
+const cfg = await loadGlobal("config.js", "KIBBO_CONFIG");
+if (!cfg) { console.error("Could not read data/config.js"); process.exit(1); }
+let failed = false;
+for (const job of [syncBandcamp, syncYouTube]) {
+  try { await job(cfg); } catch (e) { failed = true; console.error(`  ! ${e.message} (existing data kept)`); }
+}
+process.exit(failed ? 1 : 0);

@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Music — kibbokid</title>
+  <meta name="description" content="The complete kibbokid discography. Listen and buy direct from Bandcamp.">
+  <meta name="theme-color" content="#0a0b09">
+  <meta property="og:title" content="Music — kibbokid">
+  <meta property="og:description" content="The complete kibbokid discography. Listen and buy direct from Bandcamp.">
+  <meta property="og:image" content="assets/img/og.jpg">
+  <meta property="og:type" content="website">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" href="assets/img/favicon.png" type="image/png">
+  <link rel="apple-touch-icon" href="assets/img/apple-touch-icon.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=Jost:wght@300;400;500&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="assets/css/style.css">
+</head>
+<body>
+  <header class="site-header">
+    <a class="brand" href="index.html" aria-label="kibbokid home"><img src="assets/img/logo-white.png" alt=""><span>kibbokid</span></a>
+    <nav class="nav" aria-label="Main">
+      <a href="index.html">Home</a>
+      <a href="music.html" aria-current="page">Music</a>
+      <a href="videos.html">Videos</a>
+    </nav>
+  </header>
+  <main>
+    <section class="page-head">
+      <div class="wrap">
+        <p class="eyebrow"><b>KK</b> Recovered recordings</p>
+        <h1>discography</h1>
+        <p class="lede muted">Every release, direct from Bandcamp. Choose a record to listen, then buy it straight from the artist.</p>
+      </div>
+    </section>
+    <section class="section" style="padding-top:4rem">
+      <div class="wrap" id="discography"></div>
+      <div class="wrap" style="margin-top:4rem"><a class="btn" data-link="bandcamp" target="_blank" rel="noopener">Everything on Bandcamp ↗</a></div>
+    </section>
+  </main>
+  <dialog class="player" id="player" aria-label="Player">
+    <div class="player__bar"><span class="player__label"></span><button class="player__close" type="button">Close ✕</button></div>
+    <div class="player__body"></div>
+  </dialog>
+
+  <footer class="site-footer">
+    <div class="bars" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+    <div class="wrap">
+      <a href="index.html"><img src="assets/img/logo-white.png" alt="kibbokid"></a>
+      <nav data-socials aria-label="Elsewhere">
+        <a data-link="bandcamp" target="_blank" rel="noopener">Bandcamp</a>
+        <a data-link="youtube" target="_blank" rel="noopener">YouTube</a>
+      </nav>
+      <small>© <span data-year></span> kibbokid · Normal service will resume</small>
+    </div>
+  </footer>
+
+  <script src="data/config.js"></script>
+  <script src="data/discography.js"></script>
+  <script src="data/videos.js"></script>
+  <script src="data/quotes.js"></script>
+  <script src="assets/js/main.js"></script>
+</body>
+</html>

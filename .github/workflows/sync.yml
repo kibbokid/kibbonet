@@ -1,0 +1,29 @@
+# Checks Bandcamp + YouTube every day and commits any new releases/videos.
+# If the site is hosted on GitHub Pages or Netlify, the commit redeploys it.
+name: Sync music & videos
+
+on:
+  schedule:
+    - cron: "17 6 * * *"   # daily, 06:17 UTC
+  workflow_dispatch: {}     # "Run workflow" button for an instant update
+
+permissions:
+  contents: write
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Pull from Bandcamp and YouTube
+        run: node scripts/sync.mjs
+      - name: Commit changes
+        if: always()
+        run: |
+          git config user.name  "kibbokid-bot"
+          git config user.email "actions@users.noreply.github.com"
+          git add data/
+          git diff --cached --quiet || git commit -m "Sync discography & videos" && git push
