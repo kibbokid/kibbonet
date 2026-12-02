@@ -2,53 +2,12 @@
 window.KIBBO_DISCOGRAPHY = [
   {
     "type": "album",
-    "id": 242435032,
+    "id": null,
     "title": "Body Politic",
     "url": "https://kibbokid.bandcamp.com/album/body-politic",
     "artist": "kibbokid",
-    "date": "2024-09-20",
-    "cover": "https://f4.bcbits.com/img/a1587310049_10.jpg",
-    "tracks": [
-      {
-        "title": "The Projectionist's Assistant",
-        "duration": "6:35"
-      },
-      {
-        "title": "Holding On",
-        "duration": "8:56"
-      },
-      {
-        "title": "It Stands to Reason",
-        "duration": "5:15"
-      },
-      {
-        "title": "Interlude",
-        "duration": "2:00"
-      },
-      {
-        "title": "Baroness Chicle",
-        "duration": "5:31"
-      },
-      {
-        "title": "A Message from Our Sponsor",
-        "duration": "0:19"
-      },
-      {
-        "title": "Follow the Leader",
-        "duration": "4:01"
-      },
-      {
-        "title": "Mrs. Mason",
-        "duration": "7:18"
-      },
-      {
-        "title": "Newbuilds",
-        "duration": "3:07"
-      },
-      {
-        "title": "What Happens Now",
-        "duration": "4:23"
-      }
-    ]
+    "date": null,
+    "cover": null,
+    "tracks": []
   }
 ];

@@ -11,17 +11,17 @@ window.KIBBO_CONFIG = {
   // YouTube: paste your channel URL, and your channel ID (starts with "UC…").
   // Find the ID at youtube.com/account_advanced. With it set, new uploads
   // appear on the Videos page automatically.
-  youtubeChannelUrl: "",
-  youtubeChannelId: "",
+  youtubeChannelUrl: "https://www.youtube.com/@kibbokid",
+  youtubeChannelId: "UCmi5nxS5Kgh4BjhPbEq_z4g",
   // Video IDs to hide (e.g. Shorts or teasers you don't want listed)
   youtubeExclude: [],
 
-  contactEmail: "",          // e.g. "hello@kibbokid.com" (leave blank to hide)
+  contactEmail: "kibbokid@pm.me",          // e.g. "hello@kibbokid.com" (leave blank to hide)
 
   // Leave a url blank to hide that link.
   socials: [
     { label: "Instagram", url: "" },
     { label: "TikTok",    url: "" },
-    { label: "Spotify",   url: "" }
+    { label: "Spotify",   url: "https://open.spotify.com/artist/6ZJs1vuKegAJ0Hbfk1DOYE?si=xb6bbMh6QV2Gb4svBMdQvg" }
   ]
 };
