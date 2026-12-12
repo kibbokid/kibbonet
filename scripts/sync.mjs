@@ -42,10 +42,18 @@ async function get(url, attempts = 4) {
     let err;
     try {
       const res = await fetch(url, { headers: { "user-agent": UA, accept: "text/html,application/xml" }, redirect: "follow" });
-      if (res.ok) return { text: await res.text(), url: res.url };
-      const msg = `${res.status} ${res.statusText} — ${url}`;
-      if (res.status !== 429 && res.status < 500) throw new Error(msg); // e.g. 404: a real problem
-      err = new TemporaryError(msg);
+      if (res.ok) {
+        const text = await res.text();
+        // A bot-check page ("Client Challenge", "Just a moment...") comes back as
+        // 200 OK but isn't the real page, so treat it like an outage.
+        const title = (text.match(/<title[^>]*>([\s\S]*?)<\/title>/i)?.[1] || "").trim();
+        if (!/^(?:client challenge|just a moment|attention required)/i.test(title)) return { text, url: res.url };
+        err = new TemporaryError(`site served a bot-check page ("${title}") — ${url}`);
+      } else if (res.status === 429 || res.status >= 500) {
+        err = new TemporaryError(`${res.status} ${res.statusText} — ${url}`);
+      } else {
+        throw new Error(`${res.status} ${res.statusText} — ${url}`); // e.g. 404: a real problem
+      }
     } catch (e) {
       if (!(e instanceof TypeError)) throw e; // TypeError = network failure
       err = new TemporaryError(`${e.cause?.code || e.message} — ${url}`);
