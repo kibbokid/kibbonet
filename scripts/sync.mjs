@@ -105,16 +105,28 @@ async function syncBandcamp(cfg) {
   if (!/\/music\/?$/.test(new URL(page.url).pathname)) {
     urls.add(page.url.split("?")[0]); // single-release artists redirect straight to it
   } else {
-    const grid = page.text.match(/<ol[^>]+id="music-grid"[\s\S]*?<\/ol>/)?.[0] || page.text;
-    for (const m of grid.matchAll(/href="([^"]*\/(?:album|track)\/[^"?#]+)/g)) urls.add(new URL(decode(m[1]), origin).href);
+    const grid = page.text.match(/<ol[^>]+id="music-grid"[\s\S]*?<\/ol>/)?.[0] || "";
+    const addLinks = (html) => {
+      for (const m of html.matchAll(/href="([^"]*\/(?:album|track)\/[^"?#]+)/g)) urls.add(new URL(decode(m[1]), origin).href);
+    };
+    addLinks(grid);
     const extra = page.text.match(/data-client-items="([^"]+)"/); // overflow items on big grids
     if (extra) for (const i of JSON.parse(decode(extra[1]))) if (i.page_url) urls.add(new URL(i.page_url, origin).href);
+    if (!urls.size) addLinks(page.text); // layout changed? look anywhere on the page
   }
-  if (!urls.size) throw new Error("found no releases on the /music page");
 
   // If a release page can't be read this time, keep the copy saved last time
   // so it never disappears from the site because of a one-off error.
   const previous = new Map(((await loadGlobal("discography.js", "KIBBO_DISCOGRAPHY")) || []).map((r) => [r.url, r]));
+
+  if (!urls.size) {
+    // Usually Bandcamp briefly serving a bot-check page. Log what we got,
+    // then refresh the releases we already know about instead.
+    const title = decode(page.text.match(/<title[^>]*>([\s\S]*?)<\/title>/i)?.[1] || "(no title)").trim();
+    console.log(`  … no releases listed on ${page.url} (page title: "${title}", ${page.text.length} bytes); refreshing known releases`);
+    for (const url of previous.keys()) urls.add(url);
+    if (!urls.size) throw new TemporaryError("found no releases on the /music page");
+  }
   const releases = [];
   let fresh = 0, allTemporary = true;
   for (const url of urls) {
