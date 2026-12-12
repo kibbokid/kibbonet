@@ -14,10 +14,10 @@ jobs:
   sync:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
         with:
-          node-version: 20
+          node-version: 24
       - name: Pull from Bandcamp and YouTube
         run: node scripts/sync.mjs
       - name: Commit changes
@@ -26,4 +26,7 @@ jobs:
           git config user.name  "kibbokid-bot"
           git config user.email "actions@users.noreply.github.com"
           git add data/
-          git diff --cached --quiet || git commit -m "Sync discography & videos" && git push
+          if ! git diff --cached --quiet; then
+            git commit -m "Sync discography & videos"
+            git push
+          fi
